@@ -379,13 +379,18 @@ class FlowParser {
     // Text between the opener and closer, as in `-- text -->` or `-.text.->`;
     // like Mermaid, spaces around the text are optional. An opener followed
     // by its own link characters (`-->`, `-.->`) or by a bare `x`/`o` head
-    // (`--x B`) is a plain link instead.
-    const mid = /^(<)?(--|==|-\.)(?![-=.>]|[xo](?:\s|$))\s*/.exec(rest)
-    const close = mid && { '--': /\s*(-{2,}[>xo]|-{3,})/, '==': /\s*(={2,}[>xo]|={3,})/, '-.': /\s*(\.-+[>xo]?)/ }[mid[2]]!
-    const end = mid && close!.exec(rest.slice(mid[0].length))
+    // (`--x B`, `==o B`) is a plain link instead. A quoted text may hold
+    // link characters, so the closer is looked for after the closing quote.
+    const mid = /^(<)?(--|==|-\.)(?![-=.>]|(?<=--|==)[xo](?:\s|$))\s*/.exec(rest)
+    const tail = mid ? rest.slice(mid[0].length) : ''
+    const quoted = /^"[^"]*"/.exec(tail)
+    const from = quoted ? quoted[0].length : 0
+    const closer = mid && { '--': '(-{2,}[>xo]|-{3,})', '==': '(={2,}[>xo]|={3,})', '-.': '(\\.-+[>xo]?)' }[mid[2]]!
+    // quoted: the closer must follow the quote; unquoted: the first closer ends the text
+    const found = mid && new RegExp((quoted ? '^' : '') + '\\s*' + closer).exec(tail.slice(from))
+    const end = found && { index: found.index + from, 0: found[0], 1: found[1] }
     if (mid && end && end.index > 0) {
-      const tail = rest.slice(mid[0].length)
-      label = tail.slice(0, end.index)
+      label = quoted ? quoted[0].slice(1, -1) : tail.slice(0, end.index)
       token = mid[2] + end[1]
       both = !!mid[1]
       this.p += mid[0].length + end.index + end[0].length

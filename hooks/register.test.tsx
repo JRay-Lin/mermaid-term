@@ -112,11 +112,13 @@ test('edge text needs no spaces around it, as in -.text.-> and --text-->', async
     '  T[筆記] -.只在資料庫.-> DB[("SQLite")]',
     '  A --是--> B',
     '  C --x D',
+    '  E -- "a-->b" --> F',
     '```',
   ].join('\n'))
   expect(flow).not.toContain('cannot read')
   expect(flow).toContain('┄ 只在資料庫 ┄▶')
   expect(flow).toContain('是')
+  expect(flow).toContain('a-->b')
 })
 
 test('an ER self relationship is drawn beside its entity', async ($, on) => {
