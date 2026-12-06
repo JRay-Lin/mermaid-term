@@ -105,6 +105,20 @@ test('a flowchart self loop is drawn beside its box', async ($, on) => {
   expect(flow).toContain('重試')
 })
 
+test('edge text needs no spaces around it, as in -.text.-> and --text-->', async ($, on) => {
+  const flow = await drawn($, on, [
+    '```mermaid',
+    'flowchart LR',
+    '  T[筆記] -.只在資料庫.-> DB[("SQLite")]',
+    '  A --是--> B',
+    '  C --x D',
+    '```',
+  ].join('\n'))
+  expect(flow).not.toContain('cannot read')
+  expect(flow).toContain('┄ 只在資料庫 ┄▶')
+  expect(flow).toContain('是')
+})
+
 test('an ER self relationship is drawn beside its entity', async ($, on) => {
   const er = await drawn($, on, ['```mermaid', 'erDiagram', '  EMPLOYEE ||--o{ EMPLOYEE : manages', '```'].join('\n'))
   expect(er).toContain('manages')

@@ -376,11 +376,15 @@ class FlowParser {
   private link(): Omit<FEdge, 'from' | 'to'> | null {
     const rest = this.s.slice(this.p)
     let token: string, label = '', both = false
-    const mid = /^(<)?(--|==|-\.)\s+/.exec(rest)
-    if (mid) {
+    // Text between the opener and closer, as in `-- text -->` or `-.text.->`;
+    // like Mermaid, spaces around the text are optional. An opener followed
+    // by its own link characters (`-->`, `-.->`) or by a bare `x`/`o` head
+    // (`--x B`) is a plain link instead.
+    const mid = /^(<)?(--|==|-\.)(?![-=.>]|[xo](?:\s|$))\s*/.exec(rest)
+    const close = mid && { '--': /\s*(-{2,}[>xo]|-{3,})/, '==': /\s*(={2,}[>xo]|={3,})/, '-.': /\s*(\.-+[>xo]?)/ }[mid[2]]!
+    const end = mid && close!.exec(rest.slice(mid[0].length))
+    if (mid && end && end.index > 0) {
       const tail = rest.slice(mid[0].length)
-      const end = /\s(-{2,}>|-{3,}|\.-+>|\.-+|={2,}>|={3,}|-{2,}[xo]|={2,}[xo])/.exec(tail)
-      if (!end) return null
       label = tail.slice(0, end.index)
       token = mid[2] + end[1]
       both = !!mid[1]
