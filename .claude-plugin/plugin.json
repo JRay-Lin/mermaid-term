@@ -1,6 +1,6 @@
 {
   "name": "mermaid-term",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "Draws mermaid flowcharts (with subgraphs), sequence diagrams and ER diagrams in Claude's replies as box drawings in the terminal",
   "types": "./types/index.d.ts",
   "author": {
